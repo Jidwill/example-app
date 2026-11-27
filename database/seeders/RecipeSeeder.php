@@ -30,9 +30,9 @@ class RecipeSeeder extends Seeder
         Storage::disk('public')->deleteDirectory('recipes/seeded');
 
         foreach ($recipes as $recipe) {
-            // attach 1-3 random tags to each recipe through the pivot table
+            // attach the tags that actually fit this recipe through the pivot table
             $recipe->tags()->attach(
-                $tags->random(fake()->numberBetween(1, 3))->pluck('id')
+                $tags->whereIn('name', $this->tagsFor($recipe))->pluck('id')
             );
 
             $this->attachPhoto($recipe);
@@ -40,9 +40,60 @@ class RecipeSeeder extends Seeder
     }
 
     /**
+     * Tags that only make sense for certain meals, whatever the macros are.
+     */
+    private const MEAL_TAGS = [
+        'Chicken rice bowl' => ['Meal prep', 'Post workout'],
+        'Protein overnight oats' => ['Breakfast', 'Vegetarian', 'Meal prep', 'Budget'],
+        'Beef chilli' => ['Meal prep', 'Budget'],
+        'Tuna pasta bake' => ['Meal prep', 'Budget'],
+        'Greek yoghurt bowl' => ['Breakfast', 'Vegetarian', 'Post workout'],
+        'Egg white omelette' => ['Breakfast', 'Vegetarian'],
+        'Chicken fajita traybake' => ['Meal prep'],
+        'Lentil and chickpea curry' => ['Vegetarian', 'Meal prep', 'Budget'],
+        'Cottage cheese pancakes' => ['Breakfast', 'Vegetarian'],
+        'Steak and potato bowl' => ['Post workout'],
+        'Tofu peanut noodles' => ['Vegetarian'],
+        'Protein smoothie' => ['Breakfast', 'Vegetarian', 'Post workout'],
+        'Turkey meatballs' => ['Meal prep'],
+    ];
+
+    /**
+     * Works out the tags from the recipe's real numbers, so a Low carb recipe
+     * actually is low carb. The meal type tags come from the list above.
+     *
+     * @return list<string>
+     */
+    private function tagsFor(Recipe $recipe): array
+    {
+        $tags = self::MEAL_TAGS[$recipe->title] ?? [];
+
+        if ($recipe->protein >= 35) {
+            $tags[] = 'High protein';
+        }
+
+        if ($recipe->carbs <= 20) {
+            $tags[] = 'Low carb';
+        }
+
+        if ($recipe->prep_minutes <= 15) {
+            $tags[] = 'Quick';
+        }
+
+        // one goal tag each, based on calories per serving
+        $tags[] = match (true) {
+            $recipe->calories <= 420 => 'Cut',
+            $recipe->calories >= 550 => 'Bulk',
+            default => 'Maintain',
+        };
+
+        return $tags;
+    }
+
+    /**
      * Gives the recipe a photo if there's one for that meal in database/seeders/photos
      * (downloaded with "sail artisan recipes:fetch-photos").
-     * Each recipe gets its own copy so deleting one recipe doesn't delete another's photo.
+     * Each recipe gets its own copy so deleting one recipe doesn't delete anothers photo.
      */
     private function attachPhoto(Recipe $recipe): void
     {

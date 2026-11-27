@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class RecipeFactory extends Factory
 {
     /**
-     * Real meals with rough macros per serving (protein, carbs, fat in grams).
+     * Real meals with rough macros per serving (protein, carbs, fat in grams)
+     * and roughly how long each one takes to make, in minutes.
      * It picks one at random and changes the macros a bit so
      * the seeded recipes aren't all identical.
      */
@@ -33,6 +34,7 @@ class RecipeFactory extends Factory
                 'Stir in the soy sauce and honey and serve over the rice.',
             ],
             'macros' => [45, 60, 12],
+            'minutes' => 20,
         ],
         [
             'title' => 'Protein overnight oats',
@@ -50,6 +52,7 @@ class RecipeFactory extends Factory
                 'Top with the berries in the morning.',
             ],
             'macros' => [42, 55, 9],
+            'minutes' => 5,
         ],
         [
             'title' => 'Beef chilli',
@@ -67,6 +70,7 @@ class RecipeFactory extends Factory
                 'Add the tomatoes and beans and simmer for 30 minutes.',
             ],
             'macros' => [38, 30, 11],
+            'minutes' => 45,
         ],
         [
             'title' => 'Tuna pasta bake',
@@ -84,6 +88,7 @@ class RecipeFactory extends Factory
                 'Top with the cheese and bake at 200C for 20 minutes.',
             ],
             'macros' => [40, 65, 10],
+            'minutes' => 35,
         ],
         [
             'title' => 'Turkey mince wraps',
@@ -101,6 +106,7 @@ class RecipeFactory extends Factory
                 'Fill with the mince, lettuce and salsa.',
             ],
             'macros' => [44, 42, 10],
+            'minutes' => 15,
         ],
         [
             'title' => 'Greek yoghurt bowl',
@@ -117,6 +123,7 @@ class RecipeFactory extends Factory
                 'Add the granola and drizzle with honey.',
             ],
             'macros' => [30, 50, 5],
+            'minutes' => 5,
         ],
         [
             'title' => 'Salmon and sweet potato',
@@ -133,6 +140,7 @@ class RecipeFactory extends Factory
                 'Roast for another 12 minutes.',
             ],
             'macros' => [34, 45, 18],
+            'minutes' => 30,
         ],
         [
             'title' => 'Egg white omelette',
@@ -150,6 +158,7 @@ class RecipeFactory extends Factory
                 'Crumble the feta on top and fold over.',
             ],
             'macros' => [38, 6, 14],
+            'minutes' => 10,
         ],
         [
             'title' => 'Chicken fajita traybake',
@@ -167,6 +176,7 @@ class RecipeFactory extends Factory
                 'Roast at 200C for 25 minutes and serve in the tortillas.',
             ],
             'macros' => [48, 40, 9],
+            'minutes' => 35,
         ],
         [
             'title' => 'Lentil and chickpea curry',
@@ -184,6 +194,7 @@ class RecipeFactory extends Factory
                 'Simmer for 20 minutes, then stir in the spinach.',
             ],
             'macros' => [26, 60, 14],
+            'minutes' => 40,
         ],
         [
             'title' => 'Prawn stir fry',
@@ -201,6 +212,7 @@ class RecipeFactory extends Factory
                 'Add the noodles and soy sauce and toss together.',
             ],
             'macros' => [36, 50, 8],
+            'minutes' => 15,
         ],
         [
             'title' => 'Cottage cheese pancakes',
@@ -218,6 +230,7 @@ class RecipeFactory extends Factory
                 'Serve with the berries.',
             ],
             'macros' => [35, 38, 12],
+            'minutes' => 15,
         ],
         [
             'title' => 'Steak and potato bowl',
@@ -234,6 +247,7 @@ class RecipeFactory extends Factory
                 'Steam the green beans and serve everything together.',
             ],
             'macros' => [46, 45, 16],
+            'minutes' => 30,
         ],
         [
             'title' => 'Tofu peanut noodles',
@@ -251,6 +265,7 @@ class RecipeFactory extends Factory
                 'Toss the noodles, tofu and sauce and top with spring onions.',
             ],
             'macros' => [28, 62, 18],
+            'minutes' => 20,
         ],
         [
             'title' => 'Chicken pesto pasta',
@@ -268,6 +283,7 @@ class RecipeFactory extends Factory
                 'Mix with the pesto, tomatoes and rocket.',
             ],
             'macros' => [50, 70, 15],
+            'minutes' => 20,
         ],
         [
             'title' => 'Cod and chips',
@@ -285,6 +301,7 @@ class RecipeFactory extends Factory
                 'Air fry the cod for 12 minutes and serve with peas.',
             ],
             'macros' => [38, 55, 7],
+            'minutes' => 35,
         ],
         [
             'title' => 'Protein smoothie',
@@ -301,6 +318,7 @@ class RecipeFactory extends Factory
                 'Blend for 30 seconds until smooth.',
             ],
             'macros' => [40, 60, 14],
+            'minutes' => 5,
         ],
         [
             'title' => 'Turkey meatballs',
@@ -318,6 +336,7 @@ class RecipeFactory extends Factory
                 'Serve over the spaghetti with basil.',
             ],
             'macros' => [45, 55, 10],
+            'minutes' => 40,
         ],
     ];
 
@@ -340,7 +359,7 @@ class RecipeFactory extends Factory
             'description' => $meal['description'],
             'ingredients' => implode("\n", $meal['ingredients']),
             'method' => implode("\n", $meal['method']),
-            'prep_minutes' => fake()->randomElement([10, 15, 20, 25, 30, 40, 45, 60]),
+            'prep_minutes' => $meal['minutes'],
             'servings' => fake()->numberBetween(1, 4),
             'protein' => $this->vary($protein),
             'carbs' => $this->vary($carbs),
