@@ -19,7 +19,7 @@
 
                 <div class="flex items-center gap-4">
                     <x-primary-button>Save changes</x-primary-button>
-                    <a href="{{ route('recipes.show', $recipe) }}" class="text-sm text-gray-700 hover:underline dark:text-gray-300">Cancel</a>
+                    <a wire:navigate href="{{ route('recipes.show', $recipe) }}" class="text-sm text-gray-700 hover:underline dark:text-gray-300">Cancel</a>
                 </div>
             </form>
         </div>

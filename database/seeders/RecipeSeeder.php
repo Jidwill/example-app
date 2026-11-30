@@ -59,8 +59,8 @@ class RecipeSeeder extends Seeder
     ];
 
     /**
-     * Works out the tags from the recipe's real numbers, so a Low carb recipe
-     * actually is low carb. The meal type tags come from the list above.
+     * Works out the tags from the recipe's real numbers, so a "Low carb" recipe
+     * actually is low carb. The meal-type tags come from the list above.
      *
      * @return list<string>
      */
@@ -93,7 +93,7 @@ class RecipeSeeder extends Seeder
     /**
      * Gives the recipe a photo if there's one for that meal in database/seeders/photos
      * (downloaded with "sail artisan recipes:fetch-photos").
-     * Each recipe gets its own copy so deleting one recipe doesn't delete anothers photo.
+     * Each recipe gets its own copy so deleting one recipe doesn't delete another's photo.
      */
     private function attachPhoto(Recipe $recipe): void
     {

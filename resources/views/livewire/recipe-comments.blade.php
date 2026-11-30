@@ -9,7 +9,8 @@ use Livewire\Volt\Component;
 
 /*
  * Comments section on the recipe page. Posting, editing and deleting all go
- * through Livewire (AJAX) so the page doesn't reload.
+ * through Livewire (AJAX) so the page doesn't reload, and other people looking
+ * at the same recipe get the changes live through Reverb (see getListeners).
  * Permissions come from CommentPolicy like everywhere else:
  * members manage their own comments, coaches and admins can manage anyone's.
  */
@@ -27,6 +28,42 @@ new class extends Component
 
     // short message read out by screen readers after an action
     public string $status = '';
+
+    // shown for a few seconds when someone else changes the comments (live update)
+    public string $liveMessage = '';
+
+    // goes up with each live update so the note above shows again each time
+    public int $liveCount = 0;
+
+    /**
+     * Listens on this recipe's private channel through Laravel Echo and Reverb.
+     * When someone else posts, edits or deletes a comment the CommentsChanged event
+     * gets broadcast, and commentsChanged() reloads the list without a page refresh.
+     */
+    protected function getListeners(): array
+    {
+        return ["echo-private:recipes.{$this->recipe->id},.comments.changed" => 'commentsChanged'];
+    }
+
+    public function commentsChanged(array $event): void
+    {
+        // forget the computed list so it gets loaded again with the new comment
+        unset($this->comments);
+
+        // someone (e.g. a coach) might have just deleted the comment I'm editing
+        if ($this->editingId && ! $this->comments->contains('id', $this->editingId)) {
+            $this->cancelEditing();
+        }
+
+        $this->liveMessage = match ($event['action'] ?? '') {
+            'posted' => 'New comment just posted.',
+            'edited' => 'A comment was just edited.',
+            'deleted' => 'A comment was just removed.',
+            default => 'Comments updated.',
+        };
+        $this->status = $this->liveMessage;
+        $this->liveCount++;
+    }
 
     /**
      * Comments newest first with their authors. It's computed so it only
@@ -118,6 +155,15 @@ new class extends Component
 
     {{-- screen readers announce this when it changes, e.g. "Comment posted." --}}
     <p role="status" class="sr-only">{{ $status }}</p>
+
+    {{-- live update note, fades out after a few seconds (the sr-only status above already reads it out) --}}
+    @if ($liveMessage)
+        <p wire:key="live-{{ $liveCount }}" aria-hidden="true"
+            x-data="{ show: true }" x-init="setTimeout(() => show = false, 4000)" x-show="show" x-transition.opacity
+            class="mt-2 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+            <span class="h-2 w-2 rounded-full bg-emerald-600"></span>{{ $liveMessage }}
+        </p>
+    @endif
 
     @can('create', [App\Models\Comment::class, $recipe])
         <form wire:submit="addComment" class="mt-4">

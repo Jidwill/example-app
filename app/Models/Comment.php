@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Events\CommentsChanged;
+use App\Events\NotificationsChanged;
 use App\Notifications\NewComment;
 use Database\Factories\CommentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,6 +25,8 @@ class Comment extends Model
      * and any notifications about it, so nobody gets a link to a comment that's gone.
      * I used whereJsonContains because where('data->comment_id', ...) threw an error on MySQL
      * for notifications where comment_id is null (like recipe likes).
+     * It also broadcasts the changes (CommentsChanged, NotificationsChanged) so other
+     * people's pages update live.
      * The seeders turn model events off so seeding doesn't make hundreds of these.
      */
     protected static function booted(): void
@@ -32,12 +36,29 @@ class Comment extends Model
 
             if ($owner->id !== $comment->user_id) {
                 $owner->notify(new NewComment($comment));
+                NotificationsChanged::send($owner->id);
+            }
+
+            // anyone else on the recipe page sees the new comment straight away
+            CommentsChanged::send($comment->recipe_id, 'posted');
+        });
+
+        static::updated(function (Comment $comment) {
+            if ($comment->wasChanged('body')) {
+                CommentsChanged::send($comment->recipe_id, 'edited');
             }
         });
 
         static::deleting(function (Comment $comment) {
             $comment->likes()->delete();
             DatabaseNotification::whereJsonContains('data->comment_id', $comment->id)->delete();
+        });
+
+        static::deleted(function (Comment $comment) {
+            CommentsChanged::send($comment->recipe_id, 'deleted');
+            if ($ownerId = $comment->recipe?->user_id) {
+                NotificationsChanged::send($ownerId);
+            }
         });
     }
 

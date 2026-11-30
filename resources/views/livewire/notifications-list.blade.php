@@ -13,6 +13,19 @@ new class extends Component
 {
     use WithPagination;
 
+    /**
+     * New notifications show up on this page live too (same event as the bell).
+     */
+    protected function getListeners(): array
+    {
+        return ['echo-private:App.Models.User.'.Auth::id().',.notifications.changed' => 'refreshList'];
+    }
+
+    public function refreshList(): void
+    {
+        unset($this->notifications);
+    }
+
     #[Computed]
     public function notifications()
     {

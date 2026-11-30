@@ -6,9 +6,10 @@ use Livewire\Volt\Component;
 
 /*
  * The bell in the nav bar with the number of unread notifications.
- * wire:poll checks the count every 15 seconds (AJAX) so new
- * likes and comments show up without refreshing. It also updates straight
- * away when notifications are marked as read on the notifications page.
+ * It updates live when a NotificationsChanged event is broadcast to me (Reverb),
+ * and wire:poll checks every 30 seconds as a backup in case the websocket
+ * isn't connected. It also updates straight away when notifications are
+ * marked as read on the notifications page.
  */
 new class extends Component
 {
@@ -19,6 +20,16 @@ new class extends Component
         $this->refreshCount();
     }
 
+    /**
+     * Also listens on my private channel through Laravel Echo and Reverb, so the
+     * NotificationsChanged event updates the number the moment someone likes or
+     * comments on my stuff.
+     */
+    protected function getListeners(): array
+    {
+        return ['echo-private:App.Models.User.'.Auth::id().',.notifications.changed' => 'refreshCount'];
+    }
+
     #[On('notifications-updated')]
     public function refreshCount(): void
     {
@@ -26,7 +37,7 @@ new class extends Component
     }
 }; ?>
 
-<div wire:poll.15s="refreshCount">
+<div wire:poll.30s="refreshCount">
     <a href="{{ route('notifications.index') }}" wire:navigate
         aria-label="Notifications, {{ $unread }} unread"
         class="relative inline-flex items-center rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200">

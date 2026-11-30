@@ -7,7 +7,7 @@
                 Recipes
             </h1>
             @can('create', App\Models\Recipe::class)
-                <a href="{{ route('recipes.create') }}" class="inline-flex items-center px-4 py-2 bg-emerald-700 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 dark:focus:ring-offset-gray-800">
+                <a wire:navigate href="{{ route('recipes.create') }}" class="inline-flex items-center px-4 py-2 bg-emerald-700 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 dark:focus:ring-offset-gray-800">
                     Post a recipe
                 </a>
             @endcan
@@ -57,7 +57,7 @@
                 <div class="flex items-center gap-3">
                     <x-primary-button>Apply</x-primary-button>
                     @if ($filtering || ($filters['sort'] ?? 'newest') !== 'newest')
-                        <a href="{{ route('recipes.index') }}" class="text-sm text-gray-700 hover:underline dark:text-gray-300">Clear</a>
+                        <a wire:navigate href="{{ route('recipes.index') }}" class="text-sm text-gray-700 hover:underline dark:text-gray-300">Clear</a>
                     @endif
                 </div>
             </form>
@@ -70,7 +70,7 @@
             @if ($recipes->isEmpty())
                 <p class="text-gray-700 dark:text-gray-300">
                     @if ($filtering)
-                        Nothing matches those filters. Try a lower protein or higher calorie limit, or <a href="{{ route('recipes.index') }}" class="text-emerald-700 underline dark:text-emerald-300">clear them</a>.
+                        Nothing matches those filters. Try a lower protein or higher calorie limit, or <a wire:navigate href="{{ route('recipes.index') }}" class="text-emerald-700 underline dark:text-emerald-300">clear them</a>.
                     @else
                         No recipes yet. Be the first to post one!
                     @endif

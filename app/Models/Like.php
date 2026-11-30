@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\NotificationsChanged;
 use App\Notifications\NewLike;
 use Database\Factories\LikeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,6 +19,7 @@ class Like extends Model
     /**
      * Liking someone's recipe or comment notifies them. Unliking deletes the
      * notification so spamming the like button doesn't spam them.
+     * Both tell the owner's bell to update live (NotificationsChanged).
      */
     protected static function booted(): void
     {
@@ -26,11 +28,17 @@ class Like extends Model
 
             if ($owner->id !== $like->user_id) {
                 $owner->notify(new NewLike($like));
+                NotificationsChanged::send($owner->id);
             }
         });
 
         static::deleted(function (Like $like) {
             DatabaseNotification::whereJsonContains('data->like_id', $like->id)->delete();
+
+            // the recipe or comment might already be gone if it's being deleted too
+            if ($ownerId = $like->likeable?->user_id) {
+                NotificationsChanged::send($ownerId);
+            }
         });
     }
 

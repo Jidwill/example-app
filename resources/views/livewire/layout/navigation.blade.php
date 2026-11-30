@@ -38,6 +38,9 @@ new class extends Component
                     <x-nav-link :href="route('recipes.index')" :active="request()->routeIs('recipes.*')" wire:navigate>
                         {{ __('Recipes') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('foods.index')" :active="request()->routeIs('foods.*')" wire:navigate>
+                        {{ __('Food lookup') }}
+                    </x-nav-link>
                     {{-- only admins see this (assign-roles gate) --}}
                     @can('assign-roles')
                         <x-nav-link :href="route('admin')" :active="request()->routeIs('admin')" wire:navigate>
@@ -103,6 +106,9 @@ new class extends Component
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('recipes.index')" :active="request()->routeIs('recipes.*')" wire:navigate>
                 {{ __('Recipes') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('foods.index')" :active="request()->routeIs('foods.*')" wire:navigate>
+                {{ __('Food lookup') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')" wire:navigate>
                 {{ __('Notifications') }}
