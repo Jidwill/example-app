@@ -25,7 +25,8 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            // just a first and last name - fake()->name() sometimes adds titles like "Dr." or "DDS"
+            'name' => fake()->firstName().' '.fake()->lastName(),
             'email' => fake()->unique()->safeEmail(),
             'role' => 'member',
             'email_verified_at' => now(),
