@@ -34,7 +34,7 @@ class FetchRecipePhotos extends Command
     protected $description = 'Download freely licensed photos for the seeded recipes from Wikimedia Commons';
 
     // Wikimedia asks apps to say who they are in the User-Agent
-    private const USER_AGENT = 'MacroMeals/1.0 (Swansea University student coursework project)';
+    private const USER_AGENT = 'MacroMeals/1.0 (Swansea University coursework project)';
 
     /**
      * The meal titles from RecipeFactory, with what to search for.

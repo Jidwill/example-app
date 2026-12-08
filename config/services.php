@@ -33,7 +33,7 @@ return [
     'food_lookup' => [
         'driver' => env('FOOD_LOOKUP_DRIVER', 'open_food_facts'),
         'open_food_facts_url' => env('OPEN_FOOD_FACTS_URL', 'https://world.openfoodfacts.org'),
-        'user_agent' => 'MacroMeals/1.0 (Swansea University student coursework project)',
+        'user_agent' => 'MacroMeals/1.0 (Swansea University coursework project)',
         'timeout' => 8, // seconds before giving up
         'cache_minutes' => 1440, // remember search results for a day
     ],

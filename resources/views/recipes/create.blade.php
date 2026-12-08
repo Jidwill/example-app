@@ -9,7 +9,8 @@
 
     <div class="py-8">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            {{-- method="POST" written out instead of relying on the default (lecture 2.2),
+            {{-- method="POST" is written out instead of relying on the browser default (GET),
+                 because GET would put everything in the URL and skip the store route.
                  enctype is needed or the photo doesn't send, and novalidate turns off the
                  browser's own pop-ups so Laravel's validation messages show instead
                  (required is kept so screen readers still know which fields are needed) --}}
